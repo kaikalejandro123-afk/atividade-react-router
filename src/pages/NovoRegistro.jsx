@@ -15,6 +15,7 @@ function NovoRegistro() {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting }
   } = useForm({
     resolver: zodResolver(produtoSchema),
@@ -50,7 +51,10 @@ function NovoRegistro() {
       }]);
 
     if (error) {
-      setMensagem('Não foi possível cadastrar o produto. Tente novamente.');
+      setError('root.serverError', {
+        type: 'server',
+        message: 'Não foi possível cadastrar o produto. Tente novamente.'
+      });
       return;
     }
 
@@ -96,6 +100,10 @@ function NovoRegistro() {
           <input type="checkbox" {...register('disponivel')} />
           Produto disponível
         </label>
+
+        {errors.root?.serverError && (
+          <p>{errors.root.serverError.message}</p>
+        )}
 
         <button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Salvando...' : 'Cadastrar produto'}

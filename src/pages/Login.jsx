@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -8,6 +9,7 @@ import { loginSchema } from '../schemas/loginSchema.js';
 
 function Login() {
   const [mensagem, setMensagem] = useState('');
+  const navigate = useNavigate();
 
   const {
     register,
@@ -22,20 +24,23 @@ function Login() {
     setMensagem('');
 
     const { error } = await supabase.auth.signInWithPassword({
-      email: dados.email,
+      email: dados.email.trim(),
       password: dados.senha
     });
 
     if (error) {
       setError('root.serverError', {
         type: 'server',
-        message: 'E-mail ou senha inválidos.'
+        message: error.message === 'Invalid login credentials'
+          ? 'E-mail ou senha inválidos.'
+          : 'Não foi possível entrar. Verifique sua conexão e tente novamente.'
       });
 
       return;
     }
 
     setMensagem('Login realizado com sucesso!');
+    navigate('/dashboard', { replace: true });
   }
 
   return (

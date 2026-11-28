@@ -23,7 +23,7 @@ function Registro() {
     setMensagem('');
 
     const { data, error } = await supabase.auth.signUp({
-      email: dados.email,
+      email: dados.email.trim(),
       password: dados.senha,
       options: {
         data: {
